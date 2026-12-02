@@ -1,0 +1,30 @@
+# Analysis data and results are not tracked
+data/
+results/
+
+# Common large/derived files
+*.rds
+*.h5
+*.h5ad
+*.h5mu
+*.arrow
+*.Arrow
+*.tsv.gz
+*.mtx.gz
+*.bam
+*.bw
+*.bigwig
+*.pdf
+*.png
+*.tiff
+
+# R session artefacts
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
