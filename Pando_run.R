@@ -209,33 +209,42 @@ seurat_atac_card2507 <- find_modules(
   rsq_thresh = 0.1
 )
 
-seurat_atac_card25071 <- get_network_graph(
-  seurat_atac_card2507,
-  rna_assay = "RNA",
-  n_neighbors = 2,
-  features = cm_features,
-  umap_method = "corr"
-)
-subgraph.card <- NetworkGraph(seurat_atac_card25071)
-subgraph.card
-igraph::as_long_data_frame(subgraph.card) -> v.card
-library(ggraph)
-ggraph(subgraph.card, layout = "drl") +
-  geom_edge_parallel(aes(color = corr, alpha = after_stat(index)),
-                     width = 0.8,
-                     sep = unit(0.8, "mm")) +
-  geom_node_point(
-    aes(size = centrality),
-    color = "black",
-    fill = "#778899",
-    shape = 21,
-    stroke = 0.2
-  ) +
-  geom_node_text(aes(label = name),
-                 size = 4,
-                 shape = 21,
-                 repel = TRUE) +
-  scale_edge_colour_gradient2(low = "grey",
-                              high = "#cac0e1",
-                              mid = "#f3dac0") +
-  theme_test()
+# Gene panel of the TF-gene subgraph in the manuscript. The gene list is not
+# stored in this repository, so it has to be supplied here; when it is `NULL`
+# the subgraph step is skipped and the script finishes after find_modules().
+cm_features <- NULL
+
+if (!is.null(cm_features)) {
+  seurat_atac_card25071 <- get_network_graph(
+    seurat_atac_card2507,
+    rna_assay = "RNA",
+    n_neighbors = 2,
+    features = cm_features,
+    umap_method = "corr"
+  )
+  subgraph.card <- NetworkGraph(seurat_atac_card25071)
+  subgraph.card
+  igraph::as_long_data_frame(subgraph.card) -> v.card
+  library(ggraph)
+  ggraph(subgraph.card, layout = "drl") +
+    geom_edge_parallel(aes(color = corr, alpha = after_stat(index)),
+                       width = 0.8,
+                       sep = unit(0.8, "mm")) +
+    geom_node_point(
+      aes(size = centrality),
+      color = "black",
+      fill = "#778899",
+      shape = 21,
+      stroke = 0.2
+    ) +
+    geom_node_text(aes(label = name),
+                   size = 4,
+                   shape = 21,
+                   repel = TRUE) +
+    scale_edge_colour_gradient2(low = "grey",
+                                high = "#cac0e1",
+                                mid = "#f3dac0") +
+    theme_test()
+} else {
+  message("cm_features is NULL: skipping the TF-gene subgraph.")
+}

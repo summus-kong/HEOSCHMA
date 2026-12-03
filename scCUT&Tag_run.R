@@ -156,7 +156,6 @@ plotEmbedding(
   scK4me3w6.new.proj.rmdoub,
   name = "cellname",
   colorBy = "cellColData",
-  pal = pals,
   embedding = "IterativeLSIUMAP",
   labelMeans = TRUE
 ) +

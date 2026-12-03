@@ -141,9 +141,11 @@ module_rsq_thresh  <- 0.1
 graph_n_neighbors  <- 2
 graph_umap_method  <- "corr"
 
-# Gene panel for the TF-gene subgraph of the manuscript panel. The script refers
-# to this object as `cm_features`; define it before running that block.
-grn_subgraph_features <- c("RARB", "NUDC")
+# Gene panel for the TF-gene subgraph of the manuscript panel. In Pando_run.R the
+# object is called `cm_features`; the subgraph step is skipped while it is NULL.
+# Replace the placeholder below with the gene list of the panel.
+grn_subgraph_features <- NULL
+# grn_subgraph_features <- c("RARB", "NUDC")
 
 
 # =============================================================================
