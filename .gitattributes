@@ -1,6 +1,0 @@
-# Normalise line endings so the scripts run unchanged on Linux clusters.
-* text=auto
-*.R   text eol=lf
-*.md  text eol=lf
-*.cff text eol=lf
-*.yml text eol=lf
