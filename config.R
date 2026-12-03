@@ -107,10 +107,11 @@ archr_out_root <- file.path(results_root, "01_scCUT_and_Tag")
 # 02  Pando_run.R - gene regulatory network (ArchR -> Signac -> Pando)
 # =============================================================================
 
-# The script continues from an ArchR project that is already in the session:
-#   scK27w46.1.proj_merge.rmdoub.card    (merged H3K27ac, PCW4 + PCW6)
-# Load it before running, e.g.
-#   scK27w46.1.proj_merge.rmdoub.card <- loadArchRProject("/path/to/project")
+# Pando_run.R loads the merged H3K27ac (PCW4 + PCW6) ArchR project itself with
+#   scK27w46.1.proj_merge.rmdoub.card <- loadArchRProject("./heart_sck27ac")
+# Edit that line in the script, or load the project before running it, if yours
+# lives elsewhere. The path is relative to the working directory of the script.
+grn_archr_project <- "./heart_sck27ac"
 
 # Fragment files for the ArchR -> Signac conversion. The script reads the PCW6
 # files from "../" and the PCW4 files from "./", i.e. two directories; keep that

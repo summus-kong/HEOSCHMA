@@ -128,7 +128,9 @@ ArchR2Signac_us <- function(ArchRProject,
 
 annotations <- getAnnotation(reference = EnsDb.Hsapiens.v86, refversion = "hg38")
 
-scK27w46.1.proj_merge.rmdoub.card
+# Load the merged H3K27ac (PCW4 + PCW6) project so the script does not depend on
+# an object that already exists in the session.
+scK27w46.1.proj_merge.rmdoub.card <- loadArchRProject("./heart_sck27ac")
 scK27w46.1.proj_merge.rmdoub.card <- addImputeWeights(scK27w46.1.proj_merge.rmdoub.card)
 pkm <- getPeakMatrix(scK27w46.1.proj_merge.rmdoub.card)
 
