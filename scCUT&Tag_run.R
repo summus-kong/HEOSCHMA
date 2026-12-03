@@ -1,4 +1,4 @@
-﻿library(chromVAR)
+library(chromVAR)
 library(tidyverse)
 library(ArchR)
 library(parallel)
@@ -64,7 +64,7 @@ plotGroups(
     axis.text = element_text(size = 10),
     axis.title = element_text(size = 12),
     panel.border = element_rect(linewidth = 0.7),
-    legend.position = c(400, 1.5)
+    legend.position = "none"
   )
 plotFragmentSizes(ArchRProj = scK4me3w6.new.proj.rmdoub, maxSize = 2000) +
   theme(
@@ -206,7 +206,7 @@ doubScoresk27 <- addDoubletScores(
 
 scK27w6.1.proj <- ArchRProject(
   ArrowFiles = ArrowFiles,
-  outputDirectory = "humanw8",
+  outputDirectory = "w6k27ac",
   copyArrows = TRUE
 )
 
@@ -342,7 +342,7 @@ plotGroups(
     axis.text = element_text(size = 10),
     axis.title = element_text(size = 12),
     panel.border = element_rect(linewidth = 0.7),
-    legend.position = c(400, 1.5)
+    legend.position = "none"
   )
 plotFragmentSizes(ArchRProj = scK27me3w6.new.proj.rmdoub, maxSize = 2000) +
   theme(
@@ -465,7 +465,7 @@ plotGroups(
     axis.text = element_text(size = 10),
     axis.title = element_text(size = 12),
     panel.border = element_rect(linewidth = 0.7),
-    legend.position = c(400, 1.5)
+    legend.position = "none"
   )
 plotFragmentSizes(ArchRProj = scK4me1w6.new.proj.rmdoub, maxSize = 2000) +
   theme(

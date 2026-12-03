@@ -42,6 +42,7 @@ cell fate commitment and reprogramming.
 ```
 HEOSCHMA/
 ├── README.md                  # this file
+├── CITATION.cff               # citation metadata for the manuscript
 ├── config.R                   # paths, sample sheets and parameters of all five scripts
 ├── scCUT&Tag_run.R            # single-cell CUT&Tag, four histone marks (ArchR)
 ├── Pando_run.R                # GRN inference (ArchR → Signac → Pando)
@@ -62,14 +63,18 @@ R 4.x with the packages used by the script you want to run:
 |--------|----------|
 | `scCUT&Tag_run.R` | `ArchR`, `chromVAR`, `Seurat`, `tidyverse`, `parallel` |
 | `Pando_run.R` | `ArchR`, `ArchRtoSignac`, `Pando`, `Signac`, `Seurat`, `chromVARmotifs`, `BSgenome.Hsapiens.UCSC.hg38`, `EnsDb.Hsapiens.v86`, `doParallel`, `ggraph`, `tidyverse` |
-| `RARB_mut_scRNA_run.R` | `Seurat`, `DoubletFinder`, `harmony`, `tidyverse` |
-| `pcw11_snRNA+snATAC_run.R` | `Seurat`, `Signac`, `ArchR`, `Nebulosa`, `ggrastr`, `cowplot`, `pheatmap`, `tidyverse` |
-| `online_mouse_chp_run.R` | `Seurat`, `harmony`, `Nebulosa`, `ggrastr`, `cowplot`, `ggsci`, `tidyverse` |
+| `RARB_mut_scRNA_run.R` | `Seurat`, `DoubletFinder`, `harmony`, `tidyverse`, `patchwork` |
+| `pcw11_snRNA+snATAC_run.R` | `Seurat`, `Signac`, `ArchR`, `Nebulosa`, `ggrastr`, `cowplot`, `pheatmap`, `tidyverse`, `patchwork` |
+| `online_mouse_chp_run.R` | `Seurat`, `harmony`, `Nebulosa`, `ggrastr`, `cowplot`, `ggsci`, `tidyverse`, `magrittr`, `patchwork` |
+
+`patchwork` is required because several figures stack Seurat `DimPlot()` panels with
+`+`; `magrittr` provides the `%<>%` operator used in `online_mouse_chp_run.R`.
 
 ```r
 # CRAN
 install.packages(c("Seurat", "harmony", "tidyverse", "pheatmap", "cowplot",
-                   "ggsci", "ggraph", "igraph", "doParallel", "glmnet"))
+                   "ggsci", "ggraph", "igraph", "doParallel", "glmnet",
+                   "magrittr", "patchwork"))
 
 # Bioconductor
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
@@ -112,6 +117,10 @@ published, please cite the repository as:
   note   = {Code repository: https://github.com/summus-kong/HEOSCHMA}
 }
 ```
+
+[`CITATION.cff`](CITATION.cff) carries the same information, so GitHub offers a
+"Cite this repository" entry, and will be updated with the journal reference once the
+manuscript is accepted.
 
 ## 5. License
 

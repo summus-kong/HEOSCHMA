@@ -1,5 +1,9 @@
-﻿library(Seurat)
+# Seurat's `DimPlot(a) + DimPlot(b)` panel composition needs patchwork, which
+# is not attached automatically by Seurat.
+library(patchwork)
+library(Seurat)
 library(harmony)
+library(tidyverse)
 
 dir <- "./"
 dirs <- dir(dir, "[1-9]$")
@@ -25,7 +29,8 @@ sclist[[1]]
 rownames(sclist[[1]])
 summary(sclist[[1]]@meta.data$nFeature_RNA)
 
-rarb_scrna <- merge(sclist[[1]], sclist[2], add.cell.ids = str_replace(dirs, "_", ""))
+rarb_scrna <- merge(sclist[[1]], sclist[2:length(sclist)],
+                    add.cell.ids = str_replace(dirs, "_", ""))
 
 feats <- c("nCount_RNA",
            "nFeature_RNA",

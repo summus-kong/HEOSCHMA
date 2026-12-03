@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the manuscript it accompanies."
+title: "A single-cell histone modification atlas reveals transcription factor programs in early human organogenesis"
+type: software
+authors:
+  - name: "The HEOSCHMA authors"
+date-released: "2026-10-24"
+license: MIT
+repository-code: "https://github.com/summus-kong/HEOSCHMA"
+url: "https://github.com/summus-kong/HEOSCHMA"
+abstract: >-
+  Analysis code for single-cell profiling of H3K27ac, H3K27me3, H3K4me3 and
+  H3K4me1 histone modifications in human embryos at post-conception weeks 4-6,
+  including gene regulatory network inference with Pando, RARB-perturbation
+  single-cell RNA-seq, a PCW11 snRNA-seq/snATAC-seq multiome analysis, and
+  re-analysis of public mouse choroid plexus data (GSE168704).
+keywords:
+  - single-cell CUT&Tag
+  - histone modifications
+  - human embryogenesis
+  - gene regulatory network
+  - ArchR
+  - Pando
+  - Seurat
+notes:
+  - "The manuscript is under review; no journal reference or DOI is available yet."
+  - "This file will be updated with the journal reference once the manuscript is accepted."

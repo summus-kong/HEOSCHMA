@@ -87,7 +87,7 @@ umap_min_dist    <- 0.7
 # Per-mark settings that differ in the manuscript analysis
 mark_params <- list(
   k4me3  = list(scale_dims = TRUE,  var_features = 25000, resolution = 0.5, output_dir = "w6k4me3"),
-  k27ac  = list(scale_dims = FALSE, var_features = 50000, resolution = 0.5, output_dir = "humanw8"),
+  k27ac  = list(scale_dims = FALSE, var_features = 50000, resolution = 0.5, output_dir = "w6k27ac"),
   k27me3 = list(scale_dims = TRUE,  var_features = 25000, resolution = 1.0, output_dir = "w6k27me3"),
   k4me1  = list(scale_dims = TRUE,  var_features = 25000, resolution = 1.0, output_dir = "w6k4me1")
 )

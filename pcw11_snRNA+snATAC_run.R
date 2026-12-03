@@ -1,5 +1,8 @@
-﻿options(scipen = 100)
+options(scipen = 100)
 
+# Seurat's `DimPlot(a) + DimPlot(b)` panel composition needs patchwork, which
+# is not attached automatically by Seurat.
+library(patchwork)
 library(Seurat)
 library(Signac)
 library(ArchR)
@@ -74,7 +77,7 @@ pcw11_rna_atac1$nCount_RNA %>%
     aes(xintercept = mean(nCount_RNA)),
     color = "red",
     linetype = "dashed",
-    size = 1
+    linewidth = 1
   ) +
   labs(title = "Number of UMI count per cell", x = "UMI count", y = "Cell frequency") +
   annotate(
@@ -91,8 +94,8 @@ pcw11_rna_atac1$nCount_RNA %>%
   theme_classic() +
   theme(
     plot.title = element_text(hjust = 0.5, size = 14),
-    axis.line.x = element_line(color = "black", size = 0.6),
-    axis.line.y = element_line(color = "black", size = 0.6),
+    axis.line.x = element_line(color = "black", linewidth = 0.6),
+    axis.line.y = element_line(color = "black", linewidth = 0.6),
     axis.title = element_text(color = "black", size = 12),
     axis.text = element_text(color = "black", size = 10)
   )
@@ -108,9 +111,9 @@ pcw11_rna_atac$nFeature_RNA %>%
     aes(xintercept = mean(nFeature_RNA)),
     color = "red",
     linetype = "dashed",
-    size = 1
+    linewidth = 1
   ) +
-  labs(title = "Number of UMI count per cell", x = "Gene count", y = "Cell frequency") +
+  labs(title = "Number of genes per cell", x = "Gene count", y = "Cell frequency") +
   annotate(
     "text",
     x = mean(pcw11_rna_atac1$nFeature_RNA),
@@ -125,8 +128,8 @@ pcw11_rna_atac$nFeature_RNA %>%
   theme_classic() +
   theme(
     plot.title = element_text(hjust = 0.5, size = 14),
-    axis.line.x = element_line(color = "black", size = 0.6),
-    axis.line.y = element_line(color = "black", size = 0.6),
+    axis.line.x = element_line(color = "black", linewidth = 0.6),
+    axis.line.y = element_line(color = "black", linewidth = 0.6),
     axis.title = element_text(color = "black", size = 12),
     axis.text = element_text(color = "black", size = 10)
   )
@@ -145,7 +148,9 @@ identitymappings <- c(
 pcw11_rna_atac <- RenameIdents(pcw11_rna_atac, identitymappings)
 pcw11_rna_atac$CellType <- Idents(pcw11_rna_atac)
 
-chp_pals1 <- c(
+# Colours of the PCW11 cell types (not the choroid plexus palette of the
+# public-data script, which only shares the same hex codes).
+pcw11_pals <- c(
   "Epithelial" = "#183D68",
   "Mesenchymal" = "#b2db87",
   "Neuronal/Glial" = "#e187cb",
@@ -158,14 +163,14 @@ DimPlot(
   reduction = "umap",
   label = FALSE,
   group.by = "CellType",
-  cols = chp_pals1
+  cols = pcw11_pals
 ) +
   DimPlot(
     pcw11_rna_atac1,
     reduction = "atacumap",
     label = FALSE,
     group.by = "CellType",
-    cols = chp_pals1,
+    cols = pcw11_pals,
     order = TRUE
   )
 
@@ -253,20 +258,20 @@ DimPlot(
   reduction = "umap",
   label = FALSE,
   group.by = "CellType",
-  cols = chp_pals1
+  cols = pcw11_pals
 ) +
   DimPlot(
     pcw11_rna_atac,
     reduction = "atacumap",
     label = FALSE,
     group.by = "CellType",
-    cols = chp_pals1
+    cols = pcw11_pals
   ) +
   DimPlot(
     pcw11_rna_atac,
     reduction = "wnn.umap",
     group.by = "CellType",
     label = FALSE,
-    cols = chp_pals1,
+    cols = pcw11_pals,
     repel = TRUE
   ) + ggtitle("WNN")

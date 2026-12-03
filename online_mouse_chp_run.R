@@ -1,8 +1,12 @@
-﻿
+
 
 library(tidyverse)
+# `%<>%` is not re-exported by tidyverse and needs magrittr explicitly.
+library(magrittr)
 library(harmony)
 library(Seurat)
+# Seurat's `DimPlot(a) + DimPlot(b)` panel composition needs patchwork.
+library(patchwork)
 
 
 
@@ -98,8 +102,8 @@ table(chp_gse168704$cell.id) %>%
   labs(x = NULL, y = "Cell Fraction") +
   theme(
     plot.title = element_text(hjust = 0.5, size = 14),
-    axis.line.x = element_line(color = "black", size = 0.6),
-    axis.line.y = element_line(color = "black", size = 0.6),
+    axis.line.x = element_line(color = "black", linewidth = 0.6),
+    axis.line.y = element_line(color = "black", linewidth = 0.6),
     axis.title = element_text(color = "black", size = 12),
     axis.text.x = element_text(
       color = "black",

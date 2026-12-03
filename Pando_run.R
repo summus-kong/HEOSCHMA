@@ -1,4 +1,4 @@
-﻿options(scipen = 100)
+options(scipen = 100)
 
 library(ArchR)
 library(ArchRtoSignac)
