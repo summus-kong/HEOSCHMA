@@ -10,7 +10,7 @@
 
 ---
 
-## 1. What this study did
+## 1. Overview
 
 Histone modifications orchestrate cell fate progression. Unveiling the epigenetic
 mechanisms underlying human early organogenesis has been difficult with single-cell
@@ -29,7 +29,7 @@ cell fate commitment and reprogramming.
 
 ---
 
-## 2. What each script does
+## 2. Script
 
 | Script | Analysis |
 |--------|----------|
