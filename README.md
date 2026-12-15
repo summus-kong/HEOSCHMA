@@ -8,7 +8,13 @@
 
 HEOSCHMA provides analysis scripts for single-cell histone modification profiling during early human organogenesis. The study profiles H3K27ac, H3K4me3, H3K4me1, and H3K27me3 in human embryos at post-conception weeks (PCW) 4–6, with complementary analyses of human fetal choroid plexus and cardiac development.
 
-The workflows include [ArchR](https://doi.org/10.1038/s41588-021-00790-6) processing of scCUT&Tag data, [Seurat](https://doi.org/10.1016/j.cell.2019.05.031)/Signac analysis of transcriptomic and multiome data, and [Pando](https://doi.org/10.1038/s41586-022-05279-8) inference of gene regulatory networks. Additional scripts analyze RARB-variant human fetal cardiac samples and cardiac-specific *Nudc* deletion in mouse embryos. These analyses accompany the investigation of transcription factor programs, including OTX2/TEAD1 in choroid plexus epithelium and RARB–NUDC regulation during cardiogenesis.
+The workflows include [ArchR](https://doi.org/10.1038/s41588-021-00790-6
+        
+        ) processing of scCUT&Tag data, [Seurat](https://doi.org/10.1016/j.cell.2019.05.031
+        
+        )/Signac analysis of transcriptomic and multiome data, and [Pando](https://doi.org/10.1038/s41586-022-05279-8
+        
+        ) inference of gene regulatory networks. Additional scripts analyze RARB-variant human fetal cardiac samples and cardiac-specific *Nudc* deletion in mouse embryos. These analyses accompany the investigation of transcription factor programs, including OTX2/TEAD1 in choroid plexus epithelium and RARB–NUDC regulation during cardiogenesis.
 
 ## 2. Repository contents
 
@@ -65,7 +71,13 @@ Install the dependencies needed for the selected workflow:
 
 Use the installation instructions for [ArchR](https://www.archrproject.com/), [Signac](https://stuartlab.org/signac/), [Pando](https://github.com/quadbio/Pando), [chromVARmotifs](https://github.com/GreenleafLab/chromVARmotifs), and [DoubletFinder](https://github.com/chris-mcginnis-ucsf/DoubletFinder), selecting versions compatible with the reported environment. The scripts use Seurat 4 assay access and the older DoubletFinder `paramSweep_v3()`/`doubletFinder_v3()` APIs; installing the latest releases is not an equivalent environment.
 
-Motif analysis uses CIS-BP v2: ArchR specifies `motifSet = "cisbp", version = 2`. See [Weirauch et al., Cell (2014)](https://doi.org/10.1016/j.cell.2014.08.009) for the CIS-BP resource.
+Motif analysis uses CIS-BP v2: ArchR specifies `motifSet = "cisbp", version = 2`. See [Weirauch et al., Cell (2014)](https://doi.org/10.1016/j.cell.2014.08.009
+        
+        
+        
+        
+        
+        ) for the CIS-BP resource.
 
 No `renv.lock` or Conda environment specification is included. The version table records the manuscript environment; it is not a claim that the current scripts have been tested with every dependency at those versions.
 
@@ -75,20 +87,7 @@ The shell workflows require Bash, Cell Ranger, FastQC, MultiQC, fastp, Bowtie2, 
 
 Human chromatin workflows use hg38/GRCh38. The mouse RNA workflow uses matrices aligned to GRCm39 as described in Methods. Supply the appropriate reference indices and preserve the original reference/version information with each dataset. Signac fragment files must have matching tabix indexes.
 
-## 4. Data availability
-
-Raw sequencing data and large intermediate objects are distributed separately from the code. Consult the manuscript's data-availability statement for sample-level assignments and access procedures.
-
-| Resource | Accession |
-| --- | --- |
-| Study project | [PRJCA038260](https://ngdc.cncb.ac.cn/bioproject/browse/PRJCA038260) |
-| Human datasets listed in the manuscript | [HRA011491](https://ngdc.cncb.ac.cn/gsa-human/browse/HRA011491), [HRA011487](https://ngdc.cncb.ac.cn/gsa-human/browse/HRA011487), [HRA011030](https://ngdc.cncb.ac.cn/gsa-human/browse/HRA011030) |
-| Mouse cardiogenic-region scRNA-seq | [CRA025584](https://ngdc.cncb.ac.cn/gsa/browse/CRA025584) |
-| Public human embryonic scRNA-seq reference | [GSE157329](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE157329) |
-| Public mouse choroid plexus reference | [GSE168704](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE168704) |
-| Public human fetal-heart chromatin reference | [GSE181346](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE181346) |
-
-## 5. Citation
+## 4. Citation
 
 Please cite the accompanying manuscript and the methods used for the selected analysis. Repository citation metadata is available in [CITATION.cff](https://github.com/summus-kong/HEOSCHMA/blob/main/CITATION.cff). The journal reference and DOI can be added when available.
 
@@ -103,13 +102,61 @@ Please cite the accompanying manuscript and the methods used for the selected an
 
 Key method references:
 
-- Granja JM, et al. ArchR is a scalable software package for integrative single-cell chromatin accessibility analysis. *Nature Genetics* (2021). [doi:10.1038/s41588-021-00790-6](https://doi.org/10.1038/s41588-021-00790-6).
-- Stuart T, et al. Comprehensive Integration of Single-Cell Data. *Cell* (2019). [doi:10.1016/j.cell.2019.05.031](https://doi.org/10.1016/j.cell.2019.05.031).
-- Fleck JS, et al. Inferring and perturbing cell fate regulomes in human brain organoids. *Nature*. [doi:10.1038/s41586-022-05279-8](https://doi.org/10.1038/s41586-022-05279-8).
-- Korsunsky I, et al. Fast, sensitive and accurate integration of single-cell data with Harmony. *Nature Methods* (2019). [doi:10.1038/s41592-019-0619-0](https://doi.org/10.1038/s41592-019-0619-0).
-- McGinnis CS, et al. DoubletFinder: Doublet Detection in Single-Cell RNA Sequencing Data Using Artificial Nearest Neighbors. *Cell Systems* (2019). [doi:10.1016/j.cels.2019.03.003](https://doi.org/10.1016/j.cels.2019.03.003).
-- Kaya-Okur HS, et al. CUT&Tag for efficient epigenomic profiling of small samples and single cells. *Nature Communications* (2019). [doi:10.1038/s41467-019-09982-5](https://doi.org/10.1038/s41467-019-09982-5).
+- Granja JM, et al. ArchR is a scalable software package for integrative single-cell chromatin accessibility analysis. *Nature Genetics* (2021). [doi:10.1038/s41588-021-00790-6
+        
+        
+        
+        ](https://doi.org/10.1038/s41588-021-00790-6
+        
+        
+        
+        ).
+- Stuart T, et al. Comprehensive Integration of Single-Cell Data. *Cell* (2019). [doi:10.1016/j.cell.2019.05.031
+        
+        
+        
+        ](https://doi.org/10.1016/j.cell.2019.05.031
+        
+        
+        
+        ).
+- Fleck JS, et al. Inferring and perturbing cell fate regulomes in human brain organoids. *Nature*. [doi:10.1038/s41586-022-05279-8
+        
+        
+        
+        ](https://doi.org/10.1038/s41586-022-05279-8
+        
+        
+        
+        ).
+- Korsunsky I, et al. Fast, sensitive and accurate integration of single-cell data with Harmony. *Nature Methods* (2019). [doi:10.1038/s41592-019-0619-0
+        
+        
+        
+        ](https://doi.org/10.1038/s41592-019-0619-0
+        
+        
+        
+        ).
+- McGinnis CS, et al. DoubletFinder: Doublet Detection in Single-Cell RNA Sequencing Data Using Artificial Nearest Neighbors. *Cell Systems* (2019). [doi:10.1016/j.cels.2019.03.003
+        
+        
+        
+        ](https://doi.org/10.1016/j.cels.2019.03.003
+        
+        
+        
+        ).
+- Kaya-Okur HS, et al. CUT&Tag for efficient epigenomic profiling of small samples and single cells. *Nature Communications* (2019). [doi:10.1038/s41467-019-09982-5
+        
+        
+        
+        ](https://doi.org/10.1038/s41467-019-09982-5
+        
+        
+        
+        ).
 
-## 6. License
+## 5. License
 
 The code is distributed under the repository's [MIT License](https://github.com/summus-kong/HEOSCHMA/blob/main/LICENSE). Sequencing data and other study materials are subject to the terms specified by their source archives and the manuscript.
