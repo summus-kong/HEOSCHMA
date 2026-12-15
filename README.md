@@ -1,128 +1,115 @@
 # HEOSCHMA
 
-**Code accompanying the manuscript**
+**Analysis code accompanying the manuscript**
 
-### *A single-cell histone modification atlas reveals transcription factor programs in early human organogenesis*
-
-[![Language: R](https://img.shields.io/badge/language-R-276DC3)](https://www.r-project.org/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Status](https://img.shields.io/badge/manuscript-under%20review-orange)](#citation)
-
----
+### *A single-cell atlas of histone modifications in human early organogenesis*
 
 ## 1. Overview
 
-Histone modifications orchestrate cell fate progression. Unveiling the epigenetic
-mechanisms underlying human early organogenesis has been difficult with single-cell
-resolution. In this study, we present single-cell profiling of H3K27ac, H3K27me3,
-H3K4me3 and H3K4me1 histone modifications in human embryos at 4–6 post-conception
-weeks. By dissecting the dynamics of H3K27ac profiles, we identify the specific
-regulatory elements activated by epigenetic switches, and motifs of key TFs required
-for ChP and cardiac development; among these, RARB could target NUDC, and directly
-upregulate its expression during cardiomyogenesis. By using cardiac-specific *Nudc*
-deletion mice, we evidence that *Nudc* is essential for heart development by promoting
-cell-cycle progression of cardiomyocytes. Together, we reveal the coordinated molecular
-events among epigenetic switches, TFs, and the downstream targets underpinning
-organogenesis, and highlight our developmental atlas of histone marks serves as a
-valuable reference for understanding the epigenomic landscape, aiding future studies on
-cell fate commitment and reprogramming.
+HEOSCHMA provides analysis scripts for single-cell histone modification profiling during early human organogenesis. The study profiles H3K27ac, H3K4me3, H3K4me1, and H3K27me3 in human embryos at post-conception weeks (PCW) 4–6, with complementary analyses of human fetal choroid plexus and cardiac development.
 
----
+The workflows include [ArchR](https://doi.org/10.1038/s41588-021-00790-6) processing of scCUT&Tag data, [Seurat](https://doi.org/10.1016/j.cell.2019.05.031)/Signac analysis of transcriptomic and multiome data, and [Pando](https://doi.org/10.1038/s41586-022-05279-8) inference of gene regulatory networks. Additional scripts analyze RARB-variant human fetal cardiac samples and cardiac-specific *Nudc* deletion in mouse embryos. These analyses accompany the investigation of transcription factor programs, including OTX2/TEAD1 in choroid plexus epithelium and RARB–NUDC regulation during cardiogenesis.
 
-## 2. Script
+## 2. Repository contents
 
 | Script | Analysis |
-|--------|----------|
-| [`scCUT&Tag_run.R`](scCUT&Tag_run.R) | Single-cell CUT&Tag of H3K27ac, H3K27me3, H3K4me3 and H3K4me1 in human embryos at PCW6 (three replicates per mark), processed with **ArchR**: Arrow files, doublet removal, IterativeLSI + Harmony, clustering, UMAP and gene-score marker features. |
-| [`Pando_run.R`](Pando_run.R) | Gene regulatory network on the merged H3K27ac (PCW4 + PCW6) landscape: ArchR → Signac conversion, motif matching, `glmnet` GRN inference, TF module detection and the TF–gene subgraph — the step that nominates RARB → *NUDC*. |
-| [`RARB_mut_scRNA_run.R`](RARB_mut_scRNA_run.R) | RARB-mutant / control single-cell RNA-seq with **Seurat**: QC, DoubletFinder, SCTransform, CCA integration, clustering and annotation of the cardiac cell types. |
-| [`pcw11_snRNA+snATAC_run.R`](pcw11_snRNA+snATAC_run.R) | PCW11 snRNA-seq + snATAC-seq multiome: QC of both modalities, cell type annotation, marker heat map and a weighted nearest neighbour (WNN) embedding. |
-| [`online_mouse_chp_run.R`](online_mouse_chp_run.R) | Public mouse choroid plexus scRNA-seq ([GSE168704](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE168704)) re-analysed with Harmony as an independent reference for the ChP TF programme (OTX2, TEAD1). |
+| --- | --- |
+| [cellranger_run.sh](cellranger_run.sh) | Cell Ranger gene-expression counting for human fetal cardiac libraries in a Slurm environment. |
+| [CUT&Tag.sh](CUT%26Tag.sh) | RARB CUT&Tag data processing. |
+| [fig1_scCUT&Tag_run.R](fig1_scCUT%26Tag_run.R) | ArchR processing of four PCW6 histone marks. |
+| [fig1_plotting.R](fig1_plotting.R) | Histone-mark atlas visualization. |
+| [fig2.R](fig2.R) | Chromatin-state embeddings and composition plots from the processed regulon/peak object. |
+| [fig2.sh](fig2.sh) | deepTools signal matrices and profiles over the supplied promoter regions. |
+| [fig3.R](fig3.R) | PCW4 H3K27ac cell embeddings, fragment-length distributions, and processed PCW6 peak annotations. |
+| [fig4_online_mouse_chp.R](fig4_online_mouse_chp.R) | Reanalysis of public mouse choroid plexus scRNA-seq from GSE168704 and preparation of the reference used by the human multiome analysis. |
+| [fig4_chp.R](fig4_chp.R) | PCW11 human choroid plexus multiome data analysis. |
+| [fig5.R](fig5.R) | Heart GRNs,  and within-cell-type subsampling for SHF and cardiomyocytes. |
+| [fig6_rarb_scRNA.R](fig6_rarb_scRNA.R) | Human RARB-variant/control cardiac RNA analysis. |
+| [fig6_rarb_cuttag.R](fig6_rarb_cuttag.R) | ArchR processing of RARB scCUT&Tag. |
+| [fig7_scRNA.R](fig7_scRNA.R) | E8.5/E9.5 mouse *Nudc* cKO/control scRNA-seq. |
+| [online_scRNA.R](online_scRNA.R) | Processing of the public human embryonic scRNA-seq reference GSE157329. |
 
-```
-HEOSCHMA/
-├── README.md                  # this file
-├── CITATION.cff               # citation metadata for the manuscript
-├── config.R                   # paths, sample sheets and parameters of all five scripts
-├── scCUT&Tag_run.R            # single-cell CUT&Tag, four histone marks (ArchR)
-├── Pando_run.R                # GRN inference (ArchR → Signac → Pando)
-├── RARB_mut_scRNA_run.R       # RARB-mutant / control scRNA-seq (Seurat)
-├── pcw11_snRNA+snATAC_run.R   # PCW11 multiome, WNN (Seurat / Signac)
-├── online_mouse_chp_run.R     # public mouse ChP data (GSE168704)
-├── .gitignore
-└── LICENSE
-```
+Supporting files:
 
----
+- [functions_server.R](functions_server.R): shared palettes and ArchR matrix utilities.
+- [fig5_pando_functions.R](fig5_pando_functions.R): Pando inference, network export, and subsampling helpers.
+- [config.R](config.R): Figure 3 project paths, random seed, thread count, and genome setting.
+
+The scripts contain figure-specific analysis steps. Several start from processed ArchR/Seurat objects or exported tables; they do not constitute a single pipeline that regenerates every manuscript panel from FASTQ files.
 
 ## 3. Requirements
 
-R 4.x with the packages used by the script you want to run:
+### R environment
 
-| Script | Packages |
-|--------|----------|
-| `scCUT&Tag_run.R` | `ArchR`, `chromVAR`, `Seurat`, `tidyverse`, `parallel` |
-| `Pando_run.R` | `ArchR`, `ArchRtoSignac`, `Pando`, `Signac`, `Seurat`, `chromVARmotifs`, `BSgenome.Hsapiens.UCSC.hg38`, `EnsDb.Hsapiens.v86`, `doParallel`, `ggraph`, `tidyverse` |
-| `RARB_mut_scRNA_run.R` | `Seurat`, `DoubletFinder`, `harmony`, `tidyverse`, `patchwork` |
-| `pcw11_snRNA+snATAC_run.R` | `Seurat`, `Signac`, `ArchR`, `Nebulosa`, `ggrastr`, `cowplot`, `pheatmap`, `tidyverse`, `patchwork` |
-| `online_mouse_chp_run.R` | `Seurat`, `harmony`, `Nebulosa`, `ggrastr`, `cowplot`, `ggsci`, `tidyverse`, `magrittr`, `patchwork` |
+The manuscript reports the following core versions:
 
-`patchwork` is required because several figures stack Seurat `DimPlot()` panels with
-`+`; `magrittr` provides the `%<>%` operator used in `online_mouse_chp_run.R`.
+| Software | Version reported in Methods |
+| --- | --- |
+| R | 4.2.1 |
+| Seurat | 4.4.0 |
+| ArchR | 1.0.3 |
+| Pando | 0.5.1 |
+| Harmony | 1.1.0 |
+| DoubletFinder | 2.0.3 |
 
-```r
-# CRAN
-install.packages(c("Seurat", "harmony", "tidyverse", "pheatmap", "cowplot",
-                   "ggsci", "ggraph", "igraph", "doParallel", "glmnet",
-                   "magrittr", "patchwork"))
+Install the dependencies needed for the selected workflow:
 
-# Bioconductor
-if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-BiocManager::install(c("chromVAR", "Signac", "Nebulosa", "ggrastr",
-                       "BSgenome.Hsapiens.UCSC.hg38", "EnsDb.Hsapiens.v86"))
+| Workflow | Main R packages |
+| --- | --- |
+| Histone and RARB scCUT&Tag | `ArchR`, `chromVAR`, `Seurat`, `tidyverse`, `rhdf5`, `cowplot` |
+| PCW11 and public choroid plexus | `Seurat`, `Signac`, `ArchR`, `harmony`, `homologene`, `Nebulosa`, `ggrastr`, `pheatmap`, `cowplot`, `ggsci`, `tidyverse`, `magrittr`, `patchwork` |
+| Pando GRN | `ArchR`, `Signac`, `Seurat`, `Pando`, `chromVARmotifs`, `EnsDb.Hsapiens.v86`, `BSgenome.Hsapiens.UCSC.hg38`, `doParallel`, `foreach`, `igraph`, `ggraph` |
+| Human cardiac RNA | `Seurat`, `DoubletFinder`, `harmony`, `tidyverse`, `magrittr`, `patchwork`, `Nebulosa`, `ggrastr`, `ggrepel`, `ggpubr`, `ggsci`, `AnnotationDbi`, `GO.db`, `org.Hs.eg.db` |
+| Mouse cardiac RNA | `Seurat`, `DoubletFinder`, `harmony`, `homologene`, `magrittr`, `dplyr`, `ggplot2`, `ggrepel`, `ggalluvial`, `ggsci` |
+| Public human RNA reference | `Seurat`, `tidyverse`, `magrittr`, `readxl` |
 
-# GitHub
-if (!requireNamespace("devtools", quietly = TRUE)) install.packages("devtools")
-devtools::install_github("GreenleafLab/ArchR", ref = "master", repos = BiocManager::repositories())
-devtools::install_github("GreenleafLab/chromVARmotifs")
-devtools::install_github("swaruplab/ArchRtoSignac")
-devtools::install_github("aristoteleo/Pando")
-devtools::install_github("chris-mcginnis-ucsf/DoubletFinder")
-```
+Use the installation instructions for [ArchR](https://www.archrproject.com/), [Signac](https://stuartlab.org/signac/), [Pando](https://github.com/quadbio/Pando), [chromVARmotifs](https://github.com/GreenleafLab/chromVARmotifs), and [DoubletFinder](https://github.com/chris-mcginnis-ucsf/DoubletFinder), selecting versions compatible with the reported environment. The scripts use Seurat 4 assay access and the older DoubletFinder `paramSweep_v3()`/`doubletFinder_v3()` APIs; installing the latest releases is not an equivalent environment.
 
-ArchR is not on CRAN or Bioconductor and has to be installed before `ArchRtoSignac` and
-`Pando`. Genome/annotation data needed: `hg38` (`addArchRGenome("hg38")` in
-`scCUT&Tag_run.R`, `BSgenome.Hsapiens.UCSC.hg38` + `EnsDb.Hsapiens.v86` in
-`Pando_run.R`) and the mouse annotation for the public dataset.
+Motif analysis uses CIS-BP v2: ArchR specifies `motifSet = "cisbp", version = 2`. See [Weirauch et al., Cell (2014)](https://doi.org/10.1016/j.cell.2014.08.009) for the CIS-BP resource.
 
-[`config.R`](config.R) collects every input/output path, sample sheet and parameter of
-the five scripts in one place, using the same names the scripts use.
+No `renv.lock` or Conda environment specification is included. The version table records the manuscript environment; it is not a claim that the current scripts have been tested with every dependency at those versions.
 
-Package versions are not pinned in this repository; record your own run with
-`sink("sessionInfo.txt"); print(sessionInfo()); sink()`.
+### Command-line tools and references
 
----
+The shell workflows require Bash, Cell Ranger, FastQC, MultiQC, fastp, Bowtie2, samtools, Picard, deepTools, and MACS2 as appropriate. Slurm directives and Conda environment names should be adapted to the computing system. The manuscript reports Cell Ranger 8.0.1, FastQC 0.12.1, fastp 0.23.4, Bowtie2 2.5.0 for RARB CUT&Tag, Picard 2.2.4 for scCUT&Tag preprocessing, deepTools 3.5.5, and MACS2 2.2.7.1.
 
-## 4. Citation
+Human chromatin workflows use hg38/GRCh38. The mouse RNA workflow uses matrices aligned to GRCm39 as described in Methods. Supply the appropriate reference indices and preserve the original reference/version information with each dataset. Signac fragment files must have matching tabix indexes.
 
-The manuscript is currently under review, so no DOI is available yet. Until it is
-published, please cite the repository as:
+## 4. Data availability
+
+Raw sequencing data and large intermediate objects are distributed separately from the code. Consult the manuscript's data-availability statement for sample-level assignments and access procedures.
+
+| Resource | Accession |
+| --- | --- |
+| Study project | [PRJCA038260](https://ngdc.cncb.ac.cn/bioproject/browse/PRJCA038260) |
+| Human datasets listed in the manuscript | [HRA011491](https://ngdc.cncb.ac.cn/gsa-human/browse/HRA011491), [HRA011487](https://ngdc.cncb.ac.cn/gsa-human/browse/HRA011487), [HRA011030](https://ngdc.cncb.ac.cn/gsa-human/browse/HRA011030) |
+| Mouse cardiogenic-region scRNA-seq | [CRA025584](https://ngdc.cncb.ac.cn/gsa/browse/CRA025584) |
+| Public human embryonic scRNA-seq reference | [GSE157329](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE157329) |
+| Public mouse choroid plexus reference | [GSE168704](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE168704) |
+| Public human fetal-heart chromatin reference | [GSE181346](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE181346) |
+
+## 5. Citation
+
+Please cite the accompanying manuscript and the methods used for the selected analysis. Repository citation metadata is available in [CITATION.cff](https://github.com/summus-kong/HEOSCHMA/blob/main/CITATION.cff). The journal reference and DOI can be added when available.
 
 ```bibtex
 @misc{heoschma2026,
-  title  = {A single-cell histone modification atlas reveals transcription factor
-            programs in early human organogenesis},
   author = {The HEOSCHMA authors},
+  title  = {HEOSCHMA: Analysis code for a single-cell histone modification atlas},
   year   = {2026},
-  note   = {Code repository: https://github.com/summus-kong/HEOSCHMA}
+  url    = {https://github.com/summus-kong/HEOSCHMA}
 }
 ```
 
-[`CITATION.cff`](CITATION.cff) carries the same information, so GitHub offers a
-"Cite this repository" entry, and will be updated with the journal reference once the
-manuscript is accepted.
+Key method references:
 
-## 5. License
+- Granja JM, et al. ArchR is a scalable software package for integrative single-cell chromatin accessibility analysis. *Nature Genetics* (2021). [doi:10.1038/s41588-021-00790-6](https://doi.org/10.1038/s41588-021-00790-6).
+- Stuart T, et al. Comprehensive Integration of Single-Cell Data. *Cell* (2019). [doi:10.1016/j.cell.2019.05.031](https://doi.org/10.1016/j.cell.2019.05.031).
+- Fleck JS, et al. Inferring and perturbing cell fate regulomes in human brain organoids. *Nature*. [doi:10.1038/s41586-022-05279-8](https://doi.org/10.1038/s41586-022-05279-8).
+- Korsunsky I, et al. Fast, sensitive and accurate integration of single-cell data with Harmony. *Nature Methods* (2019). [doi:10.1038/s41592-019-0619-0](https://doi.org/10.1038/s41592-019-0619-0).
+- McGinnis CS, et al. DoubletFinder: Doublet Detection in Single-Cell RNA Sequencing Data Using Artificial Nearest Neighbors. *Cell Systems* (2019). [doi:10.1016/j.cels.2019.03.003](https://doi.org/10.1016/j.cels.2019.03.003).
+- Kaya-Okur HS, et al. CUT&Tag for efficient epigenomic profiling of small samples and single cells. *Nature Communications* (2019). [doi:10.1038/s41467-019-09982-5](https://doi.org/10.1038/s41467-019-09982-5).
 
-[MIT](LICENSE) for the code. The sequencing data and figures of the study are covered by
-the terms of the manuscript and its data-availability statement.
+## 6. License
+
+The code is distributed under the repository's [MIT License](https://github.com/summus-kong/HEOSCHMA/blob/main/LICENSE). Sequencing data and other study materials are subject to the terms specified by their source archives and the manuscript.

@@ -1,23 +1,51 @@
+# =============================================================================
+# Figure 1 - histone modification atlas (W6, four marks): ArchR processing
+#
+# For each mark (H3K4me3, H3K27ac, H3K27me3, H3K4me1):
+#   arrow files -> doublet scores -> ArchR project -> filter doublets -> QC
+#   -> IterativeLSI -> Harmony -> clusters -> UMAP
+#
+# Output: ./2026back_up/{w6sck4me3,w6sck27ac,w6sck27me3,w6sck4me1}/
+#         (the ArchR projects that fig1_plotting.R loads)
+# =============================================================================
+
+# -- Paths -------------------------------------------------------------------
+work_dir   <- normalizePath(".", winslash = "/")
+backup_dir <- file.path(work_dir, "2026back_up")
+dir.create(backup_dir, recursive = TRUE, showWarnings = FALSE)
+
 library(chromVAR)
 library(tidyverse)
 library(ArchR)
 library(parallel)
 library(Seurat)
 
+source("functions_server.R")
+
 set.seed(1)
 addArchRThreads(threads = 8)
 addArchRGenome("hg38")
 
+setwd(work_dir)
 
-inputFiles_k4me3 <- c(
-  "sck4me3-w6-e1-fragmentsInCells.tsv.gz",
-  "sck4me3-w6-e2-fragmentsInCells.tsv.gz",
-  "sck4me3-w6-e3-fragmentsInCells.tsv.gz"
+# Sample names of each mark
+samples_w6_k4me3  <- c("humanw6-k4me3-1", "humanw6-k4me3-2", "humanw6-k4me3-3")
+samples_w6_k27ac  <- c("humanw6-1", "humanw6-2", "humanw6-3")
+samples_w6_k27me3 <- c("humanw6-k27me3-1", "humanw6-k27me3-2", "humanw6-k27me3-3")
+samples_w6_k4me1  <- c("humanw6-k4me1-1", "humanw6-k4me1-2", "humanw6-k4me1-3")
+
+# 1. H3K4me3
+
+frag_files_w6_k4me3 <- setNames(
+  c("sck4me3-w6-e1-fragmentsInCells.tsv.gz",
+    "sck4me3-w6-e2-fragmentsInCells.tsv.gz",
+    "sck4me3-w6-e3-fragmentsInCells.tsv.gz"),
+  samples_w6_k4me3
 )
-names(inputFiles_k4me3) <- c("humanw6-k4me3-1", "humanw6-k4me3-2", "humanw6-k4me3-3")
-ArrowFiles_k4me3 <- createArrowFiles(
-  inputFiles = inputFiles_k4me3,
-  sampleNames = names(inputFiles_k4me3),
+
+w6_k4me3_arrows <- createArrowFiles(
+  inputFiles = frag_files_w6_k4me3,
+  sampleNames = samples_w6_k4me3,
   minTSS = 0,
   minFrags = 200,
   addTileMat = TRUE,
@@ -29,8 +57,8 @@ ArrowFiles_k4me3 <- createArrowFiles(
   threads = 8
 )
 
-doubScoresk27_k4me3 <- addDoubletScores(
-  input = ArrowFiles_k4me3,
+w6_k4me3_doublet_scores <- addDoubletScores(
+  input = w6_k4me3_arrows,
   k = 10,
   knnMethod = "UMAP",
   LSIMethod = 1,
@@ -38,20 +66,19 @@ doubScoresk27_k4me3 <- addDoubletScores(
   force = FALSE
 )
 
-scK4me3w6.new.proj <- ArchRProject(
-  ArrowFiles = ArrowFiles_k4me3,
-  outputDirectory = "w6k4me3",
+w6_k4me3_raw <- ArchRProject(
+  ArrowFiles = w6_k4me3_arrows,
+  outputDirectory = file.path(backup_dir, "w6sck4me3"),
   copyArrows = TRUE
 )
 
-scK4me3w6.new.proj$`log10(nFrags)` <- log10(scK4me3w6.new.proj$nFrags)
-getAvailableMatrices(scK4me3w6.new.proj)
-scK4me3w6.new.proj
-scK4me3w6.new.proj.rmdoub <- filterDoublets(ArchRProj = scK4me3w6.new.proj)
-scK4me3w6.new.proj.rmdoub
+w6_k4me3_raw$`log10(nFrags)` <- log10(w6_k4me3_raw$nFrags)
+getAvailableMatrices(w6_k4me3_raw)
+w6_k4me3 <- filterDoublets(ArchRProj = w6_k4me3_raw)
 
+# QC
 plotGroups(
-  scK4me3w6.new.proj.rmdoub,
+  w6_k4me3,
   groupBy = "Sample",
   colorBy = "cellColData",
   name = "log10(nFrags)",
@@ -59,14 +86,14 @@ plotGroups(
   alpha = 0.4,
   addBoxPlot = TRUE
 ) +
-  labs(x = NULL, y = "nFrags") +
+  labs(x = NULL, y = "log10(nFrags)") +
   theme(
     axis.text = element_text(size = 10),
     axis.title = element_text(size = 12),
     panel.border = element_rect(linewidth = 0.7),
     legend.position = "none"
   )
-plotFragmentSizes(ArchRProj = scK4me3w6.new.proj.rmdoub, maxSize = 2000) +
+plotFragmentSizes(ArchRProj = w6_k4me3, maxSize = 2000) +
   theme(
     axis.text = element_text(size = 10),
     axis.title = element_text(size = 12),
@@ -74,20 +101,14 @@ plotFragmentSizes(ArchRProj = scK4me3w6.new.proj.rmdoub, maxSize = 2000) +
     legend.position = c(.7, .7),
     legend.text = element_text(size = 10)
   )
-plotTSSEnrichment(ArchRProj = scK4me3w6.new.proj.rmdoub) +
-  theme(
-    axis.text = element_text(size = 10),
-    axis.title = element_text(size = 12),
-    panel.border = element_rect(linewidth = 0.7),
-    legend.text = element_text(size = 10)
-  )
 
-scK4me3w6.new.proj.rmdoub <- addIterativeLSI(
-  ArchRProj = scK4me3w6.new.proj.rmdoub,
+# Embedding and clustering
+w6_k4me3 <- addIterativeLSI(
+  ArchRProj = w6_k4me3,
   useMatrix = "TileMatrix",
   name = "IterativeLSI",
   threads = 8,
-  iterations = 2,
+  iterations = 4,
   clusterParams = list(
     resolution = 0.5,
     sampleCells = 10000,
@@ -101,23 +122,23 @@ scK4me3w6.new.proj.rmdoub <- addIterativeLSI(
   selectionMethod = "var",
   dimsToUse = 1:30
 )
-scK4me3w6.new.proj.rmdoub <- addHarmony(
-  ArchRProj = scK4me3w6.new.proj.rmdoub,
+w6_k4me3 <- addHarmony(
+  ArchRProj = w6_k4me3,
   reducedDims = "IterativeLSI",
   name = "Harmony",
   force = TRUE,
   groupBy = "Sample"
 )
-scK4me3w6.new.proj.rmdoub <- addClusters(
-  input = scK4me3w6.new.proj.rmdoub,
+w6_k4me3 <- addClusters(
+  input = w6_k4me3,
   reducedDims = "Harmony",
   force = TRUE,
   resolution = 0.5,
   maxClusters = 100,
   dimsToUse = 2:30
 )
-scK4me3w6.new.proj.rmdoub <- addUMAP(
-  ArchRProj = scK4me3w6.new.proj.rmdoub,
+w6_k4me3 <- addUMAP(
+  ArchRProj = w6_k4me3,
   reducedDims = "Harmony",
   name = "IterativeLSIUMAP",
   force = TRUE,
@@ -126,42 +147,17 @@ scK4me3w6.new.proj.rmdoub <- addUMAP(
   nNeighbors = 40,
   minDist = 0.7
 )
-p2ac <- plotEmbedding(
-  ArchRProj = scK4me3w6.new.proj.rmdoub,
-  colorBy = "cellColData",
-  name = "Clusters",
-  embedding = "IterativeLSIUMAP",
-  log2Norm = FALSE,
-  rastr = FALSE,
-  size = 0.5,
-  labelMeans = TRUE
-)
-p2ac
-
-scK4me3w6.new.proj.rmdoub <- addImputeWeights(scK4me3w6.new.proj.rmdoub)
-
-table(scK4me3w6.new.proj.rmdoub$Clusters, useNA = "ifany")
-scK4me3w6.new.proj.rmdoub.markersGS <- getMarkerFeatures(
-  ArchRProj = scK4me3w6.new.proj.rmdoub,
-  useMatrix = "GeneScoreMatrix",
-  groupBy = "Clusters",
-  k = 100,
-  maxCells = 500,
-  bias = c("TSSEnrichment", "log10(nFrags)"),
-  testMethod = "wilcoxon",
-  threads = 8
-)
 
 plotEmbedding(
-  scK4me3w6.new.proj.rmdoub,
-  name = "cellname",
+  w6_k4me3,
+  name = "Clusters",
   colorBy = "cellColData",
   embedding = "IterativeLSIUMAP",
   labelMeans = TRUE
 ) +
   labs(title = NULL)
 plotEmbedding(
-  scK4me3w6.new.proj.rmdoub,
+  w6_k4me3,
   name = "Sample",
   colorBy = "cellColData",
   rastr = TRUE,
@@ -173,16 +169,18 @@ plotEmbedding(
   labelMeans = FALSE
 )
 
+# 2. H3K27ac
 
-inputFiles <- c(
-  "./sck27ac-w6-e1-fragmentsInCells.tsv.gz",
-  "./sck27ac-w6-e2-fragmentsInCells.tsv.gz",
-  "./sck27ac-w6-e3-fragmentsInCells.tsv.gz"
+frag_files_w6_k27ac <- setNames(
+  c("./sck27ac-w6-e1-fragmentsInCells.tsv.gz",
+    "./sck27ac-w6-e2-fragmentsInCells.tsv.gz",
+    "./sck27ac-w6-e3-fragmentsInCells.tsv.gz"),
+  samples_w6_k27ac
 )
-names(inputFiles) <- c("humanw6-1", "humanw6-2", "humanw6-3")
-ArrowFiles <- createArrowFiles(
-  inputFiles = inputFiles,
-  sampleNames = names(inputFiles),
+
+w6_k27ac_arrows <- createArrowFiles(
+  inputFiles = frag_files_w6_k27ac,
+  sampleNames = samples_w6_k27ac,
   minTSS = 0,
   minFrags = 200,
   addTileMat = TRUE,
@@ -194,8 +192,8 @@ ArrowFiles <- createArrowFiles(
   threads = 8
 )
 
-doubScoresk27 <- addDoubletScores(
-  input = ArrowFiles,
+w6_k27ac_doublet_scores <- addDoubletScores(
+  input = w6_k27ac_arrows,
   k = 10,
   knnMethod = "UMAP",
   LSIMethod = 1,
@@ -203,27 +201,26 @@ doubScoresk27 <- addDoubletScores(
   force = TRUE
 )
 
-scK27w6.1.proj <- ArchRProject(
-  ArrowFiles = ArrowFiles,
-  outputDirectory = "w6k27ac",
+w6_k27ac_raw <- ArchRProject(
+  ArrowFiles = w6_k27ac_arrows,
+  outputDirectory = file.path(backup_dir, "w6sck27ac"),
   copyArrows = TRUE
 )
 
-scK27w6.1.proj$`log10(nFrags)` <- log10(scK27w6.1.proj$nFrags)
-getAvailableMatrices(scK27w6.1.proj)
-scK27w6.1.proj
-scK27w6.1.proj.rmdoub <- filterDoublets(ArchRProj = scK27w6.1.proj)
-scK27w6.1.proj.rmdoub
+w6_k27ac_raw$`log10(nFrags)` <- log10(w6_k27ac_raw$nFrags)
+getAvailableMatrices(w6_k27ac_raw)
+w6_k27ac <- filterDoublets(ArchRProj = w6_k27ac_raw)
 
-plotFragmentSizes(ArchRProj = scK27w6.1.proj.rmdoub)
-plotTSSEnrichment(ArchRProj = scK27w6.1.proj.rmdoub)
+# QC
+plotFragmentSizes(ArchRProj = w6_k27ac)
 
-scK27w6.1.proj.rmdoub <- addIterativeLSI(
-  ArchRProj = scK27w6.1.proj.rmdoub,
+# Embedding and clustering
+w6_k27ac <- addIterativeLSI(
+  ArchRProj = w6_k27ac,
   useMatrix = "TileMatrix",
   name = "IterativeLSI",
   threads = 8,
-  iterations = 2,
+  iterations = 4,
   clusterParams = list(
     resolution = 0.5,
     sampleCells = 10000,
@@ -233,27 +230,27 @@ scK27w6.1.proj.rmdoub <- addIterativeLSI(
   LSIMethod = 2,
   scaleDims = FALSE,
   nPlot = 10000,
-  varFeatures = 50000,
+  varFeatures = 25000,
   selectionMethod = "var",
   dimsToUse = 1:30
 )
-scK27w6.1.proj.rmdoub <- addHarmony(
-  ArchRProj = scK27w6.1.proj.rmdoub,
+w6_k27ac <- addHarmony(
+  ArchRProj = w6_k27ac,
   reducedDims = "IterativeLSI",
   name = "Harmony",
   force = TRUE,
   groupBy = "Sample"
 )
-scK27w6.1.proj.rmdoub <- addClusters(
-  input = scK27w6.1.proj.rmdoub,
+w6_k27ac <- addClusters(
+  input = w6_k27ac,
   reducedDims = "Harmony",
   force = TRUE,
   resolution = 0.5,
   maxClusters = 100,
   dimsToUse = 2:30
 )
-scK27w6.1.proj.rmdoub <- addUMAP(
-  ArchRProj = scK27w6.1.proj.rmdoub,
+w6_k27ac <- addUMAP(
+  ArchRProj = w6_k27ac,
   reducedDims = "Harmony",
   name = "IterativeLSIUMAP",
   force = TRUE,
@@ -263,264 +260,8 @@ scK27w6.1.proj.rmdoub <- addUMAP(
   minDist = 0.7
 )
 
-p2ac <- plotEmbedding(
-  ArchRProj = scK27w6.1.proj.rmdoub,
-  colorBy = "cellColData",
-  name = "cellname",
-  embedding = "IterativeLSIUMAP",
-  log2Norm = FALSE,
-  rastr = FALSE,
-  size = 0.5,
-  labelMeans = TRUE
-)
-p2ac
-p2ac <- plotEmbedding(
-  ArchRProj = scK27w6.1.proj.rmdoub,
-  colorBy = "cellColData",
-  name = "Sample",
-  embedding = "IterativeLSIUMAP",
-  log2Norm = FALSE,
-  rastr = FALSE,
-  size = 0.5,
-  labelMeans = TRUE
-)
-p2ac
-
-inputFiles_k27me3 <- c(
-  "sck27me3-w6-e1-fragmentsInCells.tsv.gz",
-  "sck27me3-w6-e2-fragmentsInCells.tsv.gz",
-  "sck27me3-w6-e3-fragmentsInCells.tsv.gz"
-)
-names(inputFiles_k27me3) <- c("humanw6-k27me3-1", "humanw6-k27me3-2", "humanw6-k27me3-3")
-ArrowFiles_k27me3 <- createArrowFiles(
-  inputFiles = inputFiles_k27me3,
-  sampleNames = names(inputFiles_k27me3),
-  minTSS = 0,
-  minFrags = 200,
-  addTileMat = TRUE,
-  TileMatParams = list(tileSize = 5000),
-  promoterRegion = c(5000, 0),
-  TSSParams = list(flank = 5000),
-  force = FALSE,
-  addGeneScoreMat = TRUE,
-  threads = 8
-)
-
-doubScoresk27_k27me3 <- addDoubletScores(
-  input = ArrowFiles_k27me3,
-  k = 10,
-  knnMethod = "UMAP",
-  LSIMethod = 1,
-  threads = 8,
-  force = FALSE
-)
-
-scK27me3w6.new.proj <- ArchRProject(
-  ArrowFiles = ArrowFiles_k27me3,
-  outputDirectory = "w6k27me3",
-  copyArrows = TRUE
-)
-
-scK27me3w6.new.proj$`log10(nFrags)` <- log10(scK27me3w6.new.proj$nFrags)
-getAvailableMatrices(scK27me3w6.new.proj)
-scK27me3w6.new.proj
-scK27me3w6.new.proj.rmdoub <- filterDoublets(ArchRProj = scK27me3w6.new.proj)
-scK27me3w6.new.proj.rmdoub
-
-plotGroups(
-  scK27me3w6.new.proj.rmdoub,
-  groupBy = "Sample",
-  colorBy = "cellColData",
-  name = "log10(nFrags)",
-  plotAs = "violin",
-  alpha = 0.4,
-  addBoxPlot = TRUE
-) +
-  labs(x = NULL, y = "nFrags") +
-  theme(
-    axis.text = element_text(size = 10),
-    axis.title = element_text(size = 12),
-    panel.border = element_rect(linewidth = 0.7),
-    legend.position = "none"
-  )
-plotFragmentSizes(ArchRProj = scK27me3w6.new.proj.rmdoub, maxSize = 2000) +
-  theme(
-    axis.text = element_text(size = 10),
-    axis.title = element_text(size = 12),
-    panel.border = element_rect(linewidth = 0.7),
-    legend.position = c(.7, .7),
-    legend.text = element_text(size = 10)
-  )
-
-scK27me3w6.new.proj.rmdoub <- addIterativeLSI(
-  ArchRProj = scK27me3w6.new.proj.rmdoub,
-  useMatrix = "TileMatrix",
-  name = "IterativeLSI",
-  threads = 8,
-  iterations = 2,
-  clusterParams = list(
-    resolution = 0.5,
-    sampleCells = 10000,
-    n.start = 10
-  ),
-  force = TRUE,
-  LSIMethod = 2,
-  scaleDims = TRUE,
-  nPlot = 10000,
-  varFeatures = 25000,
-  selectionMethod = "var",
-  dimsToUse = 1:30
-)
-scK27me3w6.new.proj.rmdoub <- addHarmony(
-  ArchRProj = scK27me3w6.new.proj.rmdoub,
-  reducedDims = "IterativeLSI",
-  name = "Harmony",
-  force = TRUE,
-  groupBy = "Sample"
-)
-scK27me3w6.new.proj.rmdoub <- addClusters(
-  input = scK27me3w6.new.proj.rmdoub,
-  reducedDims = "Harmony",
-  force = TRUE,
-  resolution = 1,
-  maxClusters = 100,
-  dimsToUse = 2:30
-)
-scK27me3w6.new.proj.rmdoub <- addUMAP(
-  ArchRProj = scK27me3w6.new.proj.rmdoub,
-  reducedDims = "Harmony",
-  name = "IterativeLSIUMAP",
-  force = TRUE,
-  threads = 8,
-  dimsToUse = 2:30,
-  nNeighbors = 40,
-  minDist = 0.7
-)
-p2ac <- plotEmbedding(
-  ArchRProj = scK27me3w6.new.proj.rmdoub,
-  colorBy = "cellColData",
-  name = "cellname",
-  embedding = "IterativeLSIUMAP",
-  log2Norm = FALSE,
-  rastr = FALSE,
-  size = 0.5,
-  labelMeans = TRUE
-)
-p2ac
-
-inputFiles_k4me1 <- c(
-  "sck4me1-w6-e1-fragmentsInCells.tsv.gz",
-  "sck4me1-w6-e2-fragmentsInCells.tsv.gz",
-  "sck4me1-w6-e3-fragmentsInCells.tsv.gz"
-)
-names(inputFiles_k4me1) <- c("humanw6-k4me1-1", "humanw6-k4me1-2", "humanw6-k4me1-3")
-ArrowFiles_k4me1 <- createArrowFiles(
-  inputFiles = inputFiles_k4me1,
-  sampleNames = names(inputFiles_k4me1),
-  minTSS = 0,
-  minFrags = 200,
-  addTileMat = TRUE,
-  TileMatParams = list(tileSize = 5000),
-  promoterRegion = c(5000, 0),
-  TSSParams = list(flank = 5000),
-  force = FALSE,
-  addGeneScoreMat = TRUE,
-  threads = 8
-)
-
-doubScoresk27_k4me1 <- addDoubletScores(
-  input = ArrowFiles_k4me1,
-  k = 10,
-  knnMethod = "UMAP",
-  LSIMethod = 1,
-  threads = 8,
-  force = FALSE
-)
-
-scK4me1w6.new.proj <- ArchRProject(
-  ArrowFiles = ArrowFiles_k4me1,
-  outputDirectory = "w6k4me1",
-  copyArrows = TRUE
-)
-
-scK4me1w6.new.proj$`log10(nFrags)` <- log10(scK4me1w6.new.proj$nFrags)
-getAvailableMatrices(scK4me1w6.new.proj)
-scK4me1w6.new.proj
-scK4me1w6.new.proj.rmdoub <- filterDoublets(ArchRProj = scK4me1w6.new.proj)
-scK4me1w6.new.proj.rmdoub
-
-
-plotGroups(
-  scK4me1w6.new.proj.rmdoub,
-  groupBy = "Sample",
-  colorBy = "cellColData",
-  name = "log10(nFrags)",
-  plotAs = "violin",
-  alpha = 0.4,
-  addBoxPlot = TRUE
-) +
-  labs(x = NULL, y = "nFrags") +
-  theme(
-    axis.text = element_text(size = 10),
-    axis.title = element_text(size = 12),
-    panel.border = element_rect(linewidth = 0.7),
-    legend.position = "none"
-  )
-plotFragmentSizes(ArchRProj = scK4me1w6.new.proj.rmdoub, maxSize = 2000) +
-  theme(
-    axis.text = element_text(size = 10),
-    axis.title = element_text(size = 12),
-    panel.border = element_rect(linewidth = 0.7),
-    legend.position = c(.7, .7),
-    legend.text = element_text(size = 10)
-  )
-
-scK4me1w6.new.proj.rmdoub <- addIterativeLSI(
-  ArchRProj = scK4me1w6.new.proj.rmdoub,
-  useMatrix = "TileMatrix",
-  name = "IterativeLSI",
-  threads = 8,
-  iterations = 2,
-  clusterParams = list(
-    resolution = 0.5,
-    sampleCells = 10000,
-    n.start = 10
-  ),
-  force = TRUE,
-  LSIMethod = 2,
-  scaleDims = TRUE,
-  nPlot = 10000,
-  varFeatures = 25000,
-  selectionMethod = "var",
-  dimsToUse = 1:30
-)
-scK4me1w6.new.proj.rmdoub <- addHarmony(
-  ArchRProj = scK4me1w6.new.proj.rmdoub,
-  reducedDims = "IterativeLSI",
-  name = "Harmony",
-  force = TRUE,
-  groupBy = "Sample"
-)
-scK4me1w6.new.proj.rmdoub <- addClusters(
-  input = scK4me1w6.new.proj.rmdoub,
-  reducedDims = "Harmony",
-  force = TRUE,
-  resolution = 1,
-  maxClusters = 100,
-  dimsToUse = 2:30
-)
-scK4me1w6.new.proj.rmdoub <- addUMAP(
-  ArchRProj = scK4me1w6.new.proj.rmdoub,
-  reducedDims = "Harmony",
-  name = "IterativeLSIUMAP",
-  force = TRUE,
-  threads = 8,
-  dimsToUse = 2:30,
-  nNeighbors = 40,
-  minDist = 0.7
-)
-p2ac <- plotEmbedding(
-  ArchRProj = scK4me1w6.new.proj.rmdoub,
+p_clusters <- plotEmbedding(
+  ArchRProj = w6_k27ac,
   colorBy = "cellColData",
   name = "Clusters",
   embedding = "IterativeLSIUMAP",
@@ -529,4 +270,295 @@ p2ac <- plotEmbedding(
   size = 0.5,
   labelMeans = TRUE
 )
-p2ac
+p_clusters
+p_sample <- plotEmbedding(
+  ArchRProj = w6_k27ac,
+  colorBy = "cellColData",
+  name = "Sample",
+  embedding = "IterativeLSIUMAP",
+  log2Norm = FALSE,
+  rastr = FALSE,
+  size = 0.5,
+  labelMeans = TRUE
+)
+p_sample
+
+# 3. H3K27me3
+
+frag_files_w6_k27me3 <- setNames(
+  c("sck27me3-w6-e1-fragmentsInCells.tsv.gz",
+    "sck27me3-w6-e2-fragmentsInCells.tsv.gz",
+    "sck27me3-w6-e3-fragmentsInCells.tsv.gz"),
+  samples_w6_k27me3
+)
+
+w6_k27me3_arrows <- createArrowFiles(
+  inputFiles = frag_files_w6_k27me3,
+  sampleNames = samples_w6_k27me3,
+  minTSS = 0,
+  minFrags = 200,
+  addTileMat = TRUE,
+  TileMatParams = list(tileSize = 5000),
+  promoterRegion = c(5000, 0),
+  TSSParams = list(flank = 5000),
+  force = FALSE,
+  addGeneScoreMat = TRUE,
+  threads = 8
+)
+
+w6_k27me3_doublet_scores <- addDoubletScores(
+  input = w6_k27me3_arrows,
+  k = 10,
+  knnMethod = "UMAP",
+  LSIMethod = 1,
+  threads = 8,
+  force = FALSE
+)
+
+w6_k27me3_raw <- ArchRProject(
+  ArrowFiles = w6_k27me3_arrows,
+  outputDirectory = file.path(backup_dir, "w6sck27me3"),
+  copyArrows = TRUE
+)
+
+w6_k27me3_raw$`log10(nFrags)` <- log10(w6_k27me3_raw$nFrags)
+getAvailableMatrices(w6_k27me3_raw)
+w6_k27me3 <- filterDoublets(ArchRProj = w6_k27me3_raw)
+
+# QC
+plotGroups(
+  w6_k27me3,
+  groupBy = "Sample",
+  colorBy = "cellColData",
+  name = "log10(nFrags)",
+  plotAs = "violin",
+  alpha = 0.4,
+  addBoxPlot = TRUE
+) +
+  labs(x = NULL, y = "log10(nFrags)") +
+  theme(
+    axis.text = element_text(size = 10),
+    axis.title = element_text(size = 12),
+    panel.border = element_rect(linewidth = 0.7),
+    legend.position = "none"
+  )
+plotFragmentSizes(ArchRProj = w6_k27me3, maxSize = 2000) +
+  theme(
+    axis.text = element_text(size = 10),
+    axis.title = element_text(size = 12),
+    panel.border = element_rect(linewidth = 0.7),
+    legend.position = c(.7, .7),
+    legend.text = element_text(size = 10)
+  )
+
+# Embedding and clustering
+w6_k27me3 <- addIterativeLSI(
+  ArchRProj = w6_k27me3,
+  useMatrix = "TileMatrix",
+  name = "IterativeLSI",
+  threads = 8,
+  iterations = 4,
+  clusterParams = list(
+    resolution = 0.5,
+    sampleCells = 10000,
+    n.start = 10
+  ),
+  force = TRUE,
+  LSIMethod = 2,
+  scaleDims = TRUE,
+  nPlot = 10000,
+  varFeatures = 25000,
+  selectionMethod = "var",
+  dimsToUse = 1:30
+)
+w6_k27me3 <- addHarmony(
+  ArchRProj = w6_k27me3,
+  reducedDims = "IterativeLSI",
+  name = "Harmony",
+  force = TRUE,
+  groupBy = "Sample"
+)
+w6_k27me3 <- addClusters(
+  input = w6_k27me3,
+  reducedDims = "Harmony",
+  force = TRUE,
+  resolution = 0.5,
+  maxClusters = 100,
+  dimsToUse = 2:30
+)
+w6_k27me3 <- addUMAP(
+  ArchRProj = w6_k27me3,
+  reducedDims = "Harmony",
+  name = "IterativeLSIUMAP",
+  force = TRUE,
+  threads = 8,
+  dimsToUse = 2:30,
+  nNeighbors = 40,
+  minDist = 0.7
+)
+
+p_clusters <- plotEmbedding(
+  ArchRProj = w6_k27me3,
+  colorBy = "cellColData",
+  name = "Clusters",
+  embedding = "IterativeLSIUMAP",
+  log2Norm = FALSE,
+  rastr = FALSE,
+  size = 0.5,
+  labelMeans = TRUE
+)
+p_clusters
+
+p_sample <- plotEmbedding(
+  ArchRProj = w6_k27me3,
+  colorBy = "cellColData",
+  name = "Sample",
+  embedding = "IterativeLSIUMAP",
+  log2Norm = FALSE,
+  rastr = FALSE,
+  size = 0.5,
+  labelMeans = TRUE
+)
+p_sample
+
+# 4. H3K4me1
+
+frag_files_w6_k4me1 <- setNames(
+  c("sck4me1-w6-e1-fragmentsInCells.tsv.gz",
+    "sck4me1-w6-e2-fragmentsInCells.tsv.gz",
+    "sck4me1-w6-e3-fragmentsInCells.tsv.gz"),
+  samples_w6_k4me1
+)
+
+w6_k4me1_arrows <- createArrowFiles(
+  inputFiles = frag_files_w6_k4me1,
+  sampleNames = samples_w6_k4me1,
+  minTSS = 0,
+  minFrags = 200,
+  addTileMat = TRUE,
+  TileMatParams = list(tileSize = 5000),
+  promoterRegion = c(5000, 0),
+  TSSParams = list(flank = 5000),
+  force = FALSE,
+  addGeneScoreMat = TRUE,
+  threads = 8
+)
+
+w6_k4me1_doublet_scores <- addDoubletScores(
+  input = w6_k4me1_arrows,
+  k = 10,
+  knnMethod = "UMAP",
+  LSIMethod = 1,
+  threads = 8,
+  force = FALSE
+)
+
+w6_k4me1_raw <- ArchRProject(
+  ArrowFiles = w6_k4me1_arrows,
+  outputDirectory = file.path(backup_dir, "w6sck4me1"),
+  copyArrows = TRUE
+)
+
+w6_k4me1_raw$`log10(nFrags)` <- log10(w6_k4me1_raw$nFrags)
+getAvailableMatrices(w6_k4me1_raw)
+w6_k4me1 <- filterDoublets(ArchRProj = w6_k4me1_raw)
+
+# QC
+plotGroups(
+  w6_k4me1,
+  groupBy = "Sample",
+  colorBy = "cellColData",
+  name = "log10(nFrags)",
+  plotAs = "violin",
+  alpha = 0.4,
+  addBoxPlot = TRUE
+) +
+  labs(x = NULL, y = "log10(nFrags)") +
+  theme(
+    axis.text = element_text(size = 10),
+    axis.title = element_text(size = 12),
+    panel.border = element_rect(linewidth = 0.7),
+    legend.position = "none"
+  )
+plotFragmentSizes(ArchRProj = w6_k4me1, maxSize = 2000) +
+  theme(
+    axis.text = element_text(size = 10),
+    axis.title = element_text(size = 12),
+    panel.border = element_rect(linewidth = 0.7),
+    legend.position = c(.7, .7),
+    legend.text = element_text(size = 10)
+  )
+
+# Embedding and clustering
+w6_k4me1 <- addIterativeLSI(
+  ArchRProj = w6_k4me1,
+  useMatrix = "TileMatrix",
+  name = "IterativeLSI",
+  threads = 8,
+  iterations = 4,
+  clusterParams = list(
+    resolution = 0.5,
+    sampleCells = 10000,
+    n.start = 10
+  ),
+  force = TRUE,
+  LSIMethod = 2,
+  scaleDims = TRUE,
+  nPlot = 10000,
+  varFeatures = 25000,
+  selectionMethod = "var",
+  dimsToUse = 1:30
+)
+w6_k4me1 <- addHarmony(
+  ArchRProj = w6_k4me1,
+  reducedDims = "IterativeLSI",
+  name = "Harmony",
+  force = TRUE,
+  groupBy = "Sample"
+)
+w6_k4me1 <- addClusters(
+  input = w6_k4me1,
+  reducedDims = "Harmony",
+  force = TRUE,
+  resolution = 0.5,
+  maxClusters = 100,
+  dimsToUse = 2:30
+)
+w6_k4me1 <- addUMAP(
+  ArchRProj = w6_k4me1,
+  reducedDims = "Harmony",
+  name = "IterativeLSIUMAP",
+  force = TRUE,
+  threads = 8,
+  dimsToUse = 2:30,
+  nNeighbors = 40,
+  minDist = 0.7
+)
+
+p_clusters <- plotEmbedding(
+  ArchRProj = w6_k4me1,
+  colorBy = "cellColData",
+  name = "Clusters",
+  embedding = "IterativeLSIUMAP",
+  log2Norm = FALSE,
+  rastr = FALSE,
+  size = 0.5,
+  labelMeans = TRUE
+)
+p_clusters
+
+p_sample <- plotEmbedding(
+  ArchRProj = w6_k4me1,
+  colorBy = "cellColData",
+  name = "Sample",
+  embedding = "IterativeLSIUMAP",
+  log2Norm = FALSE,
+  rastr = FALSE,
+  size = 0.5,
+  labelMeans = TRUE
+)
+p_sample
+
+for (project in list(w6_k4me3, w6_k27ac, w6_k27me3, w6_k4me1)) {
+  saveArchRProject(project, load = FALSE)
+}

@@ -1,32 +1,32 @@
-# Analysis data and results are not tracked
-data/
-results/
-
-# Common large/derived files
-*.rds
-*.h5
-*.h5ad
-*.h5mu
-*.arrow
-*.Arrow
-*.tsv.gz
-*.mtx.gz
-*.bam
-*.bw
-*.bigwig
-
-# Figures produced by the scripts
-*.pdf
-*.png
-*.tiff
-
-# R session artefacts
+# R session and project files
 .Rhistory
 .RData
 .Rproj.user/
-*.Rproj
+renv/library/
 
-# OS files
-.DS_Store
-Thumbs.db
-desktop.ini
+# Raw sequencing data and large analysis outputs
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.bam.bai
+*.bw
+*.bigWig
+*.h5
+*.h5ad
+*.rds
+*.RDS
+*.RData
+*.narrowPeak
+*.broadPeak
+*.bedGraph
+*.pdf
+
+# Common local data/output folders
+2026back_up/
+results/
+raw_data/
+data/
+slurm-*.out
+cellranger-*.out
