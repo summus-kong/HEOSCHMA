@@ -2,13 +2,25 @@
 
 **Analysis code accompanying the manuscript**
 
-### *A single-cell atlas of histone modifications in human early organogenesis*
+### *A single-cell histone modification atlas reveals transcription factor programs in early human organogenesis*
 
 ## 1. Overview
 
 HEOSCHMA provides analysis scripts for single-cell histone modification profiling during early human organogenesis. The study profiles H3K27ac, H3K4me3, H3K4me1, and H3K27me3 in human embryos at post-conception weeks (PCW) 4–6, with complementary analyses of human fetal choroid plexus and cardiac development.
 
-The workflows include [ArchR](https://doi.org/10.1038/s41588-021-00790-6) processing of scCUT&Tag data, [Seurat](https://doi.org/10.1016/j.cell.2019.05.031)/Signac analysis of transcriptomic and multiome data, and [Pando](https://doi.org/10.1038/s41586-022-05279-8) inference of gene regulatory networks. Additional scripts analyze RARB-variant human fetal cardiac samples and cardiac-specific *Nudc* deletion in mouse embryos. These analyses accompany the investigation of transcription factor programs, including OTX2/TEAD1 in choroid plexus epithelium and RARB–NUDC regulation during cardiogenesis.
+The workflows include [ArchR](https://doi.org/10.1038/s41588-021-00790-6
+        
+        
+        
+        ) processing of scCUT&Tag data, [Seurat](https://doi.org/10.1016/j.cell.2019.05.031
+        
+        
+        
+        )/Signac analysis of transcriptomic and multiome data, and [Pando](https://doi.org/10.1038/s41586-022-05279-8
+        
+        
+        
+        ) inference of gene regulatory networks. Additional scripts analyze RARB-variant human fetal cardiac samples and cardiac-specific *Nudc* deletion in mouse embryos. These analyses accompany the investigation of transcription factor programs, including OTX2/TEAD1 in choroid plexus epithelium and RARB–NUDC regulation during cardiogenesis.
 
 ## 2. Repository contents
 
